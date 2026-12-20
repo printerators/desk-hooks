@@ -50,8 +50,8 @@ test('the page, in a simulated browser', { skip: built ? false : 'build the site
       return star ? `const ${star[1]} = __m[${JSON.stringify(name)}];` : `const ${what} = __m[${JSON.stringify(name)}];`;
     }) + '\nreturn { parseStl, values: () => values };';
 
-    const open = async storage => {
-      const w = new JSDOM(markup, { pretendToBeVisual: true, url: base }).window;
+    const open = async (storage, hash = '') => {
+      const w = new JSDOM(markup, { pretendToBeVisual: true, url: base + hash }).window;
       w.ResizeObserver = class { observe() {} };
       w.HTMLCanvasElement.prototype.getContext = () => null;
       if (storage !== undefined) w.localStorage.setItem('backpack-hook-settings', storage);
@@ -142,6 +142,27 @@ test('the page, in a simulated browser', { skip: built ? false : 'build the site
     const broken = await open('{not json');
     assert.equal(broken.api.values()[label], model.parameters[index].default, 'unreadable storage is ignored');
 
+    // --- Share copies a link with the settings; the link opens them, and saves nothing until something changes ---
+    let copied = '';
+    w.prompt = (message, text) => { copied = text; };
+    await d.getElementById('share').onclick();
+    const shared = new URL(copied);
+    assert.equal(shared.origin + shared.pathname, base, 'a link to this page');
+    assert.equal(new URLSearchParams(shared.hash.slice(1)).get(key), '30.5', 'with each setting by the model\'s key');
+    const hash = `#${key}=42&${model.parameters[t].key}=far`;
+    const linked = await open(JSON.stringify({ [label]: 20, Width: 30 }), hash);
+    assert.equal(linked.api.values()[label], 42, 'the link wins over the saved settings');
+    assert.equal(linked.api.values().Thickness, model.parameters[t].default, 'a setting in the link that is not a number is the default');
+    assert.equal(linked.api.values().Width, model.parameters[wd].default, 'one the link leaves out is the default, not the saved one');
+    await sleep(400);
+    assert.equal(JSON.parse(linked.w.localStorage.getItem('backpack-hook-settings'))[label], 20, 'the visitor\'s own settings are kept');
+    assert.equal(linked.w.location.hash, hash, 'and the link stays in the address bar');
+    const linkedBox = linked.d.getElementById('n' + index);
+    linkedBox.value = '35'; linkedBox.dispatchEvent(new linked.w.Event('change', { bubbles: true }));
+    assert.equal(linked.w.location.hash, '', 'a change takes the link out of the address bar');
+    await sleep(400);
+    assert.equal(JSON.parse(linked.w.localStorage.getItem('backpack-hook-settings'))[label], 35, 'and from then on the settings are saved');
+
     // --- reset ---
     d.getElementById('reset').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
     assert.deepEqual(api.values(), Object.fromEntries(model.parameters.map(p => [p.label, p.default])), 'reset puts every setting back');
@@ -149,7 +170,7 @@ test('the page, in a simulated browser', { skip: built ? false : 'build the site
     // --- no WebGL here, so the preview says so, and the page threw nothing ---
     await sleep(300);
     assert.match(d.getElementById('pvMsg').textContent, /WebGL/);
-    assert.deepEqual([...errors, ...again.errors, ...hostile.errors, ...broken.errors], []);
+    assert.deepEqual([...errors, ...again.errors, ...hostile.errors, ...broken.errors, ...linked.errors], []);
   } finally {
     server.close();
   }

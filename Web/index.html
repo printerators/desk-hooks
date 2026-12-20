@@ -25,6 +25,7 @@
   header h1 { font:600 21px/1 var(--serif); margin:0; letter-spacing:-.01em; }
   header .tag { color:var(--mute); font-size:13px; }
   header .spacer { flex:1; }
+  header #share { margin-left:2px; }
   footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 20px; padding:0 24px 12px; color:var(--mute); font-size:12px; }
   footer a { color:var(--mute); text-decoration:underline; text-decoration-color:var(--line-strong); text-underline-offset:3px; }
   footer a:hover { color:var(--accent); text-decoration-color:var(--accent); }
@@ -123,6 +124,7 @@
   <span class="tag">Hooks that clamp over a desk or table edge, for bags and backpacks. Everything stays in your browser.</span>
   <span class="spacer"></span>
   <nav id="apps" aria-label="Other generators"></nav>
+  <button id="share" disabled title="Copy a link with these settings">Share</button>
 </header>
 <main>
   <section class="stage card">
@@ -200,9 +202,36 @@ function loadSaved() {
 }
 let saveTimer = null;
 function save() {
+  touched();
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(values)); } catch {} }, 300);
 }
+
+// Share puts the settings in the link, by the model's parameter keys: #tableThickness=25&gripDepth=40. Opened from
+// such a link, the page shows those settings and doesn't save them over the visitor's own until they change
+// something. The link stays in the address bar until then, so a reload shows the same hook.
+const link = new URLSearchParams(location.hash.slice(1));
+let fromLink = false;
+function touched() {
+  if (!fromLink) return;
+  fromLink = false;
+  window.history.replaceState(null, '', location.pathname + location.search);
+}
+
+// Copies text, or shows it to copy by hand where the clipboard is not allowed
+async function copyText(text, message) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(message);
+  } catch (e) {
+    window.prompt('Copy this:', text);
+  }
+}
+$('share').onclick = () => {
+  const url = new URL(location.href);
+  url.hash = new URLSearchParams(params.map(p => [p.key, values[p.label]])).toString();
+  return copyText(url.href, 'Link copied');
+};
 
 const escapeHtml = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -389,13 +418,16 @@ builder.load().then(({catalog}) => {
   const model = catalog.models.find(m => m.name === MODEL);
   if (!model) throw new Error('the generator has no hook model');
   params = model.parameters.filter(p => p.type === 'number' || p.type === 'integer');
-  const saved = loadSaved();
+  // A link with any of the settings wins over the saved ones, and the settings it leaves out are the defaults
+  fromLink = params.some(p => link.has(p.key));
+  const saved = fromLink ? Object.fromEntries(params.filter(p => link.has(p.key)).map(p => [p.label, parseFloat(link.get(p.key))])) : loadSaved();
   for (const p of params) {
     const v = saved?.[p.label];
     values[p.label] = typeof v === 'number' && Number.isFinite(v) ? snapTo(p, clamp(p, v)) : p.default;
   }
   renderParams();
   $('download').disabled = false; $('download').textContent = 'Download STL';
+  $('share').disabled = false;
   hideLoading();
   schedulePreview();
 }).catch(e => {
