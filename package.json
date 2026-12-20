@@ -1,5 +1,5 @@
 {
-  "name": "backpack-hook-generator",
+  "name": "desk-hooks",
   "private": true,
   "type": "module",
   "description": "Make a 3D-printable backpack hook that clamps over a table edge, in the browser.",

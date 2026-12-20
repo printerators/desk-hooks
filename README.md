@@ -1,4 +1,4 @@
-# Backpack hook generator
+# Desk Hooks
 
 Make a 3D-printable hook that clamps over the edge of a table, for hanging a backpack or a bag. Set the table
 thickness and the size of the hook with sliders, watch the 3D preview, and download the STL. Everything runs in the
