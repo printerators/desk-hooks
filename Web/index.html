@@ -296,9 +296,14 @@ function showModel(bytes, first) {
   pvScene.add(pvObject);
 
   const thick = values['Table thickness'], grip = values['Grip depth'], width = values['Width'];
-  const tableLength = grip + 90, tableDepth = width + 80;
-  pvTable = new THREE.Mesh(new THREE.BoxGeometry(tableLength, tableDepth, thick),
-    new THREE.MeshStandardMaterial({color: 0xc9965b, transparent: true, opacity: .28, roughness: .8, depthWrite: false}));
+  // Only a little wider than the hook, so it doesn't hide the clamp, with its edges drawn so it reads as a block
+  const tableLength = grip + 70, tableDepth = width + 24;
+  const tableBox = new THREE.BoxGeometry(tableLength, tableDepth, thick);
+  pvTable = new THREE.Group();
+  pvTable.add(new THREE.Mesh(tableBox,
+    new THREE.MeshStandardMaterial({color: 0xc9965b, transparent: true, opacity: .22, roughness: .8, depthWrite: false})));
+  pvTable.add(new THREE.LineSegments(new THREE.EdgesGeometry(tableBox),
+    new THREE.LineBasicMaterial({color: 0x8a6a3e, transparent: true, opacity: .6})));
   // x: from the table edge back into the table. After standing the hook up, its width runs along -y from 0.
   pvTable.position.set(-tableLength / 2, -width / 2, thick / 2);
   pvScene.add(pvTable);
