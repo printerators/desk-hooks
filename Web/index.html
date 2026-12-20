@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Backpack Hook Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg:#f4efe6; --surface:#fffcf7; --surface-2:#faf5ec; --line:#e8e0d1; --line-strong:#d8ccb7;
+    --text:#2a2520; --mute:#6c6255; --faint:#766b5d;
+    --accent:#2f6f5e; --accent-hover:#285e50; --accent-soft:#e2eee8;
+    --danger:#b3402e;
+    --radius:14px; --shadow:0 1px 2px rgba(70,50,20,.05);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; font:14px/1.45 var(--sans); background:var(--bg); color:var(--text); display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+  [hidden] { display:none !important; }
+
+  header { display:flex; align-items:center; gap:12px; padding:14px 24px 4px; }
+  header .logo { width:30px; height:30px; flex:none; }
+  header h1 { font:600 21px/1 var(--serif); margin:0; letter-spacing:-.01em; }
+  header .tag { color:var(--mute); font-size:13px; }
+  footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 20px; padding:0 24px 12px; color:var(--mute); font-size:12px; }
+  footer a { color:var(--mute); text-decoration:underline; text-decoration-color:var(--line-strong); text-underline-offset:3px; }
+  footer a:hover { color:var(--accent); text-decoration-color:var(--accent); }
+
+  main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:16px; padding:10px 24px 16px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+  h2 { font-size:11px; font-weight:650; text-transform:uppercase; letter-spacing:.09em; color:var(--faint); margin:0 0 10px; }
+
+  /* ---- preview ---- */
+  .stage { position:relative; min-height:0; overflow:hidden; display:flex; flex-direction:column; }
+  #pvWrap { position:relative; flex:1; min-height:0; background:radial-gradient(circle at 50% 35%, #fbf7ef 0%, #eee5d3 100%); }
+  #pv { width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
+  #pv:active { cursor:grabbing; }
+  #pvMsg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; color:var(--mute); padding:18px; font-size:13px; pointer-events:none; }
+  .status { padding:8px 14px; border-top:1px solid var(--line); color:var(--mute); font-size:12.5px; display:flex; gap:18px; align-items:baseline; font-variant-numeric:tabular-nums; }
+  #size { color:var(--text); font-weight:600; }
+  .status .spacer { flex:1; }
+
+  /* ---- settings ---- */
+  aside { min-height:0; display:flex; flex-direction:column; gap:12px; }
+  .settings { flex:1; min-height:0; overflow:auto; padding:18px; }
+  .param { margin:0 0 16px; }
+  .param .top { display:flex; align-items:baseline; gap:8px; margin-bottom:4px; }
+  .param label { flex:1; font-weight:550; }
+  .param .num { position:relative; width:86px; }
+  .param .num input { width:100%; padding:5px 26px 5px 8px; font:inherit; font-variant-numeric:tabular-nums; text-align:right; color:var(--text); background:var(--surface-2); border:1px solid var(--line-strong); border-radius:8px; outline:none; }
+  .param .num input:focus-visible { border-color:var(--accent); background:#fff; box-shadow:0 0 0 3px rgba(47,111,94,.18); }
+  .param .num .unit { position:absolute; right:8px; top:50%; transform:translateY(-50%); color:var(--faint); font-size:12px; pointer-events:none; }
+  .param input[type=range] { width:100%; accent-color:var(--accent); margin:2px 0 0; }
+  .param small { display:block; color:var(--mute); font-size:12px; margin-top:2px; }
+  .hint { color:var(--mute); font-size:12.5px; }
+
+  button { font:inherit; font-weight:550; color:var(--text); background:var(--surface); border:1px solid var(--line-strong); border-radius:9px; padding:7px 12px; cursor:pointer; transition:background .12s, border-color .12s; }
+  button:hover:not(:disabled) { background:var(--surface-2); border-color:#c4b79f; }
+  button:focus-visible { outline:none; box-shadow:0 0 0 3px rgba(47,111,94,.25); }
+  button:disabled { opacity:.45; cursor:default; }
+  button.small { padding:5px 10px; font-size:12.5px; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; padding:12px 16px; font-size:15px; width:100%; }
+  button.primary:hover:not(:disabled) { background:var(--accent-hover); border-color:var(--accent-hover); }
+  .settings .row { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .settings .row h2 { margin:0; }
+  .tips { padding:14px 18px; }
+  .tips ul { margin:0; padding-left:18px; color:var(--mute); font-size:12.5px; }
+
+  #toast { position:fixed; bottom:26px; left:50%; transform:translateX(-50%); background:#2a2520; color:#fffcf7; padding:11px 18px; border-radius:11px; display:none; box-shadow:0 10px 30px rgba(0,0,0,.25); font-size:13.5px; max-width:80vw; z-index:20; }
+
+  /* ---- loading screen, until the generator is ready ---- */
+  #loading { position:fixed; inset:0; z-index:15; display:flex; align-items:center; justify-content:center; background:var(--bg); animation:loadIn .25s .15s both; transition:opacity .3s; }
+  #loading.done { opacity:0; pointer-events:none; }
+  #loading .box { width:min(340px, 86vw); text-align:center; }
+  #loading .logo { width:56px; height:56px; }
+  #loading h1 { font:600 26px/1.2 var(--serif); margin:12px 0 4px; letter-spacing:-.01em; }
+  #loading p { margin:0; color:var(--mute); }
+  #loading .bar { height:6px; margin:22px 0 10px; border-radius:3px; background:var(--line); overflow:hidden; }
+  #loadFill { height:100%; width:0; border-radius:3px; background:var(--accent); transition:width .2s; }
+  #loading .bar.busy #loadFill { width:35%; animation:loadSlide 1.2s ease-in-out infinite; }
+  #loadMsg { font-size:13px; font-variant-numeric:tabular-nums; }
+  @keyframes loadIn { from { opacity:0; } }
+  @keyframes loadSlide { from { transform:translateX(-100%); } to { transform:translateX(290%); } }
+  @media (prefers-reduced-motion:reduce) { #loading, #loadFill { animation:none !important; transition:none; } #loading .bar.busy #loadFill { width:100%; opacity:.4; } }
+
+  @media (max-width:900px) { body { height:auto; } main { grid-template-columns:1fr; } .stage { min-height:420px; } .settings { overflow:visible; } }
+</style>
+</head>
+<body>
+<div id="loading" role="status" aria-live="polite">
+  <div class="box">
+    <svg class="logo" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="5" width="16" height="4" rx="1.5" fill="#c9965b"/><path d="M18 3.5v19.5a4.5 4.5 0 009 0v-4" fill="none" stroke="#2f6f5e" stroke-width="3" stroke-linecap="round"/><path d="M2 3.5h16M2 10.5h16" stroke="#2f6f5e" stroke-width="3" stroke-linecap="round"/></svg>
+    <h1>Backpack Hook Generator</h1>
+    <p>Getting the generator ready. It runs in your browser, so nothing is uploaded.</p>
+    <div class="bar busy"><div id="loadFill"></div></div>
+    <p id="loadMsg">Loading…</p>
+  </div>
+</div>
+<header>
+  <svg class="logo" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="5" width="16" height="4" rx="1.5" fill="#c9965b"/><path d="M18 3.5v19.5a4.5 4.5 0 009 0v-4" fill="none" stroke="#2f6f5e" stroke-width="3" stroke-linecap="round"/><path d="M2 3.5h16M2 10.5h16" stroke="#2f6f5e" stroke-width="3" stroke-linecap="round"/></svg>
+  <h1>Backpack Hook Generator</h1>
+  <span class="tag">A hook that clamps over your table edge. Set the sizes, download the STL. Everything stays in your browser.</span>
+</header>
+<main>
+  <section class="stage card">
+    <div id="pvWrap"><canvas id="pv"></canvas><div id="pvMsg"></div></div>
+    <div class="status"><span id="size"></span><span class="spacer"></span><span>Drag to turn, scroll to zoom. The see-through block is your table.</span></div>
+  </section>
+  <aside>
+    <section class="card settings">
+      <div class="row"><h2>Settings</h2><button id="reset" class="small" title="Put every setting back to its default">Reset</button></div>
+      <div id="params"></div>
+    </section>
+    <section class="card tips">
+      <h2>Printing</h2>
+      <ul>
+        <li>Print it lying flat, as it is in the file. No supports needed.</li>
+        <li>PETG or PLA, 4 or more walls and 30 % infill or more. PETG bends a little instead of snapping.</li>
+        <li>Loose on the table? Lower the clearance. Hard to push on? Raise it.</li>
+      </ul>
+    </section>
+    <button class="primary" id="download" disabled>Loading generator…</button>
+  </aside>
+</main>
+<footer>
+  <span>The hook is written in Swift with <a href="https://cadova.org" target="_blank" rel="noopener">Cadova</a>, a library for 3D-printable models, and is built in your browser.</span>
+  <a href="https://github.com/streetturtle/backpack-hook-generator" target="_blank" rel="noopener">Source code</a>
+  <a href="licenses.html">Open-source licenses</a>
+</footer>
+<div id="toast"></div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three-0.170.0/build/three.module.min.js" } }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { ModelBuilder } from "./builder.js?v=__CADOVA_VERSION__";
+
+const $ = id => document.getElementById(id);
+const MODEL = 'hook';
+const STORAGE_KEY = 'backpack-hook-settings';
+const MODEL_VERSION = "__CADOVA_VERSION__";
+
+let tt;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => t.style.display = 'none', 2600); }
+
+// ---------- loading ----------
+const loadBar = document.querySelector('#loading .bar');
+const showLoading = (text, fraction) => {
+  $('loadMsg').textContent = text;
+  loadBar.classList.toggle('busy', fraction === undefined);
+  $('loadFill').style.width = fraction === undefined ? '' : `${fraction * 100}%`;
+};
+const hideLoading = () => {
+  $('loading').classList.add('done');
+  setTimeout(() => { $('loading').hidden = true; }, 300);
+};
+const builder = new ModelBuilder(new URL('./?v=' + MODEL_VERSION, location.href).href, data => {
+  if (data.type === 'progress' && data.total) {
+    const fraction = Math.min(data.received / data.total, 1);
+    showLoading(`Downloading the hook model… ${Math.round(fraction * 100)}%`, fraction);
+  } else if (data.type === 'compiling') showLoading('Preparing the generator…');
+});
+
+// ---------- settings ----------
+// The sliders come from the model's own parameters, so the page never has a second list of ranges to keep in step.
+// Settings are kept by label, which stays the same between builds of the model.
+let params = [];
+let values = {};   // label -> number
+const clamp = (p, v) => Math.min(p.maximum, Math.max(p.minimum, v));
+const snapTo = (p, v) => p.step ? +(Math.round((v - p.minimum) / p.step) * p.step + p.minimum).toFixed(6) : v;
+
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {}; } catch { return {}; }
+}
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(values)); } catch {} }, 300);
+}
+
+const escapeHtml = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function renderParams() {
+  $('params').innerHTML = params.map((p, i) => `
+    <div class="param" data-label="${escapeHtml(p.label)}">
+      <div class="top"><label for="p${i}">${escapeHtml(p.label)}</label>
+        <span class="num"><input type="number" id="n${i}" min="${p.minimum}" max="${p.maximum}" step="${p.step ?? 'any'}" value="${values[p.label]}" aria-label="${escapeHtml(p.label)}"><span class="unit">${escapeHtml(p.unit ?? '')}</span></span></div>
+      <input type="range" id="p${i}" min="${p.minimum}" max="${p.maximum}" step="${p.step ?? 'any'}" value="${values[p.label]}">
+      ${p.description ? `<small>${escapeHtml(p.description)}</small>` : ''}
+    </div>`).join('');
+  params.forEach((p, i) => {
+    const range = $('p' + i), number = $('n' + i);
+    range.addEventListener('input', () => { number.value = range.value; set(p, +range.value); });
+    number.addEventListener('change', () => {
+      const v = parseFloat(number.value);
+      if (!Number.isFinite(v)) { number.value = values[p.label]; return; }
+      const fixed = snapTo(p, clamp(p, v));
+      number.value = range.value = fixed;
+      set(p, fixed);
+    });
+  });
+}
+function set(p, v) {
+  values[p.label] = v;
+  save();
+  schedulePreview();
+}
+$('reset').onclick = () => {
+  for (const p of params) values[p.label] = p.default;
+  renderParams(); save(); schedulePreview();
+};
+
+// The model's parameter keys, from the labels the page keeps
+const byKey = () => Object.fromEntries(params.map(p => [p.key, values[p.label]]));
+
+// ---------- 3D preview ----------
+const pvWrap = $('pvWrap'), pvCanvas = $('pv'), pvMsg = $('pvMsg');
+const pvView = {theta: -Math.PI / 2 - 0.55, phi: 1.15, radius: 250};
+const pvTarget = new THREE.Vector3();
+let pvRenderer = null, pvScene = null, pvCamera = null, pvObject = null, pvTable = null;
+const pvMessage = text => { pvMsg.textContent = text; pvMsg.style.display = text ? 'flex' : 'none'; };
+
+function pvInit() {
+  if (pvRenderer) return true;
+  try {
+    pvRenderer = new THREE.WebGLRenderer({canvas: pvCanvas, antialias: true, alpha: true});
+  } catch (e) { pvMessage('The 3D preview needs WebGL, which is not available. You can still download the STL.'); return false; }
+  pvRenderer.setPixelRatio(window.devicePixelRatio || 1);
+  pvScene = new THREE.Scene();
+  pvCamera = new THREE.PerspectiveCamera(35, 1, 1, 5000);
+  pvCamera.up.set(0, 0, 1);
+  pvScene.add(new THREE.HemisphereLight(0xffffff, 0x556070, 1.6));
+  const light = new THREE.DirectionalLight(0xffffff, 2.4);
+  light.position.set(-1, -2, 3);
+  pvScene.add(light);
+  new ResizeObserver(pvDraw).observe(pvWrap);
+  let drag = null;
+  pvCanvas.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY}; pvCanvas.setPointerCapture(e.pointerId); });
+  pvCanvas.addEventListener('pointerup', () => { drag = null; });
+  pvCanvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    pvView.theta -= (e.clientX - drag.x) * 0.01;
+    pvView.phi = Math.min(Math.PI - 0.1, Math.max(0.1, pvView.phi - (e.clientY - drag.y) * 0.01));
+    drag = {x: e.clientX, y: e.clientY};
+    pvDraw();
+  });
+  pvCanvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    pvView.radius = Math.min(2000, Math.max(30, pvView.radius * Math.exp(e.deltaY * 0.001)));
+    pvDraw();
+  }, {passive: false});
+  return true;
+}
+
+function pvDraw() {
+  if (!pvRenderer) return;
+  const w = pvWrap.clientWidth, h = pvWrap.clientHeight;
+  if (!w || !h) return;
+  pvRenderer.setSize(w, h, false);
+  pvCamera.aspect = w / h;
+  pvCamera.updateProjectionMatrix();
+  const {theta, phi, radius} = pvView;
+  pvCamera.position.set(
+    pvTarget.x + radius * Math.sin(phi) * Math.cos(theta),
+    pvTarget.y + radius * Math.sin(phi) * Math.sin(theta),
+    pvTarget.z + radius * Math.cos(phi));
+  pvCamera.lookAt(pvTarget);
+  pvRenderer.render(pvScene, pvCamera);
+}
+
+// Binary STL to a geometry with flat shading
+function parseStl(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const count = view.getUint32(80, true), positions = new Float32Array(count * 9);
+  for (let i = 0; i < count; i++)
+    for (let k = 0; k < 9; k++) positions[i * 9 + k] = view.getFloat32(84 + i * 50 + 12 + k * 4, true);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+// The file has the hook lying flat, as it prints, with its profile in x and y. The preview stands it up, profile
+// facing the viewer, with a see-through tabletop in the clamp so it is clear which way it goes on.
+function showModel(bytes, first) {
+  if (!pvInit()) return;
+  for (const o of [pvObject, pvTable]) if (o) { pvScene.remove(o); o.traverse(c => { c.geometry?.dispose(); c.material?.dispose(); }); }
+  const geometry = parseStl(bytes);
+  pvObject = new THREE.Group();
+  pvObject.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({color: 0x2f6f5e, roughness: .55})));
+  pvObject.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 30),
+    new THREE.LineBasicMaterial({color: 0x000000, transparent: true, opacity: .35})));
+  pvObject.rotation.x = Math.PI / 2;
+  pvScene.add(pvObject);
+
+  const thick = values['Table thickness'], grip = values['Grip depth'], width = values['Width'];
+  const tableLength = grip + 90, tableDepth = width + 80;
+  pvTable = new THREE.Mesh(new THREE.BoxGeometry(tableLength, tableDepth, thick),
+    new THREE.MeshStandardMaterial({color: 0xc9965b, transparent: true, opacity: .28, roughness: .8, depthWrite: false}));
+  // x: from the table edge back into the table. After standing the hook up, its width runs along -y from 0.
+  pvTable.position.set(-tableLength / 2, -width / 2, thick / 2);
+  pvScene.add(pvTable);
+
+  const box = new THREE.Box3().setFromObject(pvObject), size = box.getSize(new THREE.Vector3());
+  box.getCenter(pvTarget);
+  if (first) pvView.radius = Math.max(size.x, size.y, size.z) * 2.6;
+  $('size').textContent = `${Math.round(size.x)} × ${Math.round(size.z)} × ${Math.round(size.y)} mm`;
+  pvMessage('');
+  pvDraw();
+}
+
+// ---------- building ----------
+// The worker handles one request at a time, so builds wait in line and only the newest one is shown
+let chain = Promise.resolve();
+const enqueue = task => { const run = chain.then(task); chain = run.catch(() => {}); return run; };
+const stlCache = new Map();
+function buildStl(settings) {
+  const cacheKey = JSON.stringify(settings);
+  if (stlCache.has(cacheKey)) return Promise.resolve(stlCache.get(cacheKey));
+  return enqueue(async () => {
+    const result = await builder.export(MODEL, settings);
+    if (!result.data) throw new Error('Could not build the hook');
+    if (stlCache.size > 20) stlCache.clear();
+    stlCache.set(cacheKey, result.data);
+    return result.data;
+  });
+}
+
+let pvTimer = null, pvSequence = 0, shown = false;
+function schedulePreview() {
+  clearTimeout(pvTimer);
+  pvTimer = setTimeout(async () => {
+    const sequence = ++pvSequence;
+    if (!shown) pvMessage('Building preview…');
+    try {
+      const bytes = await buildStl(byKey());
+      if (sequence === pvSequence) { showModel(bytes, !shown); shown = true; }
+    } catch (e) {
+      if (sequence === pvSequence) pvMessage(e.message);
+    }
+  }, 150);
+}
+
+function saveFile(name, data, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], {type}));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+$('download').onclick = async () => {
+  try {
+    saveFile('backpack-hook.stl', await buildStl(byKey()), 'model/stl');
+  } catch (e) { toast('Could not build the hook: ' + e.message); }
+};
+
+builder.load().then(({catalog}) => {
+  const model = catalog.models.find(m => m.name === MODEL);
+  if (!model) throw new Error('the generator has no hook model');
+  params = model.parameters.filter(p => p.type === 'number' || p.type === 'integer');
+  const saved = loadSaved();
+  for (const p of params) {
+    const v = saved?.[p.label];
+    values[p.label] = typeof v === 'number' && Number.isFinite(v) ? snapTo(p, clamp(p, v)) : p.default;
+  }
+  renderParams();
+  $('download').disabled = false; $('download').textContent = 'Download STL';
+  hideLoading();
+  schedulePreview();
+}).catch(e => {
+  hideLoading();
+  $('download').textContent = 'Generator failed to load';
+  pvMessage('Could not load the generator: ' + e.message);
+});
+</script>
+</body>
+</html>

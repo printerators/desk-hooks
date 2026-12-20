@@ -1,0 +1,12 @@
+{
+  "name": "backpack-hook-generator",
+  "private": true,
+  "type": "module",
+  "description": "Make a 3D-printable backpack hook that clamps over a table edge, in the browser.",
+  "scripts": {
+    "test": "node --test Web/"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}
