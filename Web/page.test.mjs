@@ -91,8 +91,8 @@ test('the page, in a simulated browser', { skip: built ? false : 'build the site
 
     // --- the header links the other generators, and marks this one ---
     const appLinks = [...d.querySelectorAll('#apps details.apps a')].map(a => a.href);
-    assert.ok(appLinks.includes('https://pavelmakhov.com/printable-drawer-organizer/'), 'the Generators menu links the drawer organizer');
-    assert.equal(d.querySelector('#apps a[aria-current="page"]')?.href, 'https://pavelmakhov.com/backpack-hook-generator/', 'and marks this app');
+    assert.ok(appLinks.includes('https://printerators.github.io/drawer-organizer/'), 'the Generators menu links the drawer organizer');
+    assert.equal(d.querySelector('#apps a[aria-current="page"]')?.href, 'https://printerators.github.io/desk-hooks/', 'and marks this app');
 
     // --- the default hook is built for the preview: 77 x 77.5 x 25 mm (worked out in HookTests.swift) ---
     await until(() => requested.length > 0);
