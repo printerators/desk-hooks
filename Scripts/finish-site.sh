@@ -12,3 +12,4 @@ version=$(grep -o '?v=[0-9a-f]*' Site/customizer.js | head -1 | cut -c4-)
 # Cadova writes its own page read-only, so remove it first (and any page left from an older build)
 rm -f Site/index.html Site/customizer.html
 sed "s/__CADOVA_VERSION__/$version/g" Web/index.html > Site/index.html
+cp Web/apps.js Site/

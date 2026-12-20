@@ -43,7 +43,7 @@ test('the page, in a simulated browser', { skip: built ? false : 'build the site
       async load() { return { catalog }; }
       async export(name, values) { requested.push([name, values]); return session.export(name, values); }
     }
-    const modules = { three: THREE, 'builder.js': { ModelBuilder } };
+    const modules = { three: THREE, 'builder.js': { ModelBuilder }, 'apps.js': await load('apps.js') };
     const script = pageScript.replace(/^import\s+([\s\S]*?)\s+from\s+"([^"]+)";?[ \t]*$/gm, (all, what, from) => {
       const name = from === 'three' ? 'three' : from.replace(/^.*\//, '').replace(/\?.*$/, '');
       const star = what.match(/^\*\s+as\s+(\w+)$/);
@@ -88,6 +88,11 @@ test('the page, in a simulated browser', { skip: built ? false : 'build the site
       assert.equal(d.getElementById('n' + i).value, String(p.default), `${p.label} number box`);
     });
     assert.ok(d.getElementById('loading').classList.contains('done'), 'the loading screen goes away');
+
+    // --- the header links the other generators, and marks this one ---
+    const appLinks = [...d.querySelectorAll('#apps details.apps a')].map(a => a.href);
+    assert.ok(appLinks.includes('https://pavelmakhov.com/printable-drawer-organizer/'), 'the Generators menu links the drawer organizer');
+    assert.equal(d.querySelector('#apps a[aria-current="page"]')?.href, 'https://pavelmakhov.com/backpack-hook-generator/', 'and marks this app');
 
     // --- the default hook is built for the preview: 77 x 77.5 x 25 mm (worked out in HookTests.swift) ---
     await until(() => requested.length > 0);

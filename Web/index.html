@@ -23,9 +23,26 @@
   header .logo { width:30px; height:30px; flex:none; }
   header h1 { font:600 21px/1 var(--serif); margin:0; letter-spacing:-.01em; }
   header .tag { color:var(--mute); font-size:13px; }
+  header .spacer { flex:1; }
   footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 20px; padding:0 24px 12px; color:var(--mute); font-size:12px; }
   footer a { color:var(--mute); text-decoration:underline; text-decoration-color:var(--line-strong); text-underline-offset:3px; }
   footer a:hover { color:var(--accent); text-decoration-color:var(--accent); }
+
+  /* ---- the menu that links the other generators (apps.js) ---- */
+  details.apps { position:relative; margin:0; border:0; padding:0; }
+  details.apps > summary { display:inline-flex; align-items:center; gap:6px; margin:0; font-size:14px; font-weight:550; color:var(--text); background:var(--surface); border:1px solid var(--line-strong); border-radius:9px; padding:7px 12px; cursor:pointer; list-style:none; }
+  details.apps > summary::-webkit-details-marker { display:none; }
+  details.apps > summary::before { display:none; }
+  details.apps > summary::after { content:"▾"; font-size:11px; color:var(--mute); }
+  details.apps > summary:hover { background:var(--surface-2); border-color:#c4b79f; }
+  details.apps > summary:focus-visible { outline:none; box-shadow:0 0 0 3px rgba(47,111,94,.25); }
+  details.apps[open] > summary { margin:0; }
+  details.apps ul { position:absolute; right:0; top:calc(100% + 6px); z-index:30; list-style:none; margin:0; padding:6px; width:300px; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:0 12px 32px rgba(70,50,20,.18); }
+  details.apps a { display:block; padding:8px 10px; border-radius:8px; color:var(--text); text-decoration:none; }
+  details.apps a:hover, details.apps a:focus-visible { background:var(--accent-soft); outline:none; }
+  details.apps a[aria-current] { background:var(--surface-2); }
+  details.apps a small { display:block; color:var(--mute); font-size:12px; margin-top:1px; }
+  details.apps a em { display:block; font-style:normal; font-size:11px; font-weight:600; color:var(--accent); margin-top:3px; }
 
   main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:16px; padding:10px 24px 16px; }
   .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
@@ -101,6 +118,8 @@
   <svg class="logo" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="5" width="16" height="4" rx="1.5" fill="#c9965b"/><path d="M18 3.5v19.5a4.5 4.5 0 009 0v-4" fill="none" stroke="#2f6f5e" stroke-width="3" stroke-linecap="round"/><path d="M2 3.5h16M2 10.5h16" stroke="#2f6f5e" stroke-width="3" stroke-linecap="round"/></svg>
   <h1>Backpack Hook Generator</h1>
   <span class="tag">A hook that clamps over your table edge. Set the sizes, download the STL. Everything stays in your browser.</span>
+  <span class="spacer"></span>
+  <nav id="apps" aria-label="Other generators"></nav>
 </header>
 <main>
   <section class="stage card">
@@ -136,8 +155,10 @@
 <script type="module">
 import * as THREE from "three";
 import { ModelBuilder } from "./builder.js?v=__CADOVA_VERSION__";
+import { mountAppMenu } from "./apps.js?v=__CADOVA_VERSION__";
 
 const $ = id => document.getElementById(id);
+mountAppMenu($('apps'), 'backpack-hook');
 const MODEL = 'hook';
 const STORAGE_KEY = 'backpack-hook-settings';
 const MODEL_VERSION = "__CADOVA_VERSION__";
