@@ -37,7 +37,12 @@
   footer a { color:var(--mute); text-decoration:underline; text-decoration-color:var(--line-strong); text-underline-offset:3px; }
   footer a:hover { color:var(--accent); text-decoration-color:var(--accent); }
 
-  /* ---- the menu that links the other generators (apps.js) ---- */
+  /* ---- the breadcrumb, Printerators / this app, whose name opens the menu of generators (apps.js) ---- */
+  #apps { display:flex; align-items:center; gap:4px; }
+  #apps a.home { font:600 15px/1 var(--serif); color:var(--mute); text-decoration:none; padding:8px 6px; border-radius:8px; }
+  #apps a.home:hover { color:var(--accent); background:var(--surface-2); }
+  #apps a.home:focus-visible { outline:none; box-shadow:0 0 0 3px rgba(47,111,94,.25); }
+  #apps .sep { color:var(--line-strong); font-size:18px; padding:0 2px; }
   details.apps { position:relative; margin:0; border:0; padding:0; }
   details.apps > summary { display:inline-flex; align-items:center; gap:6px; margin:0; font-size:14px; font-weight:550; color:var(--text); background:var(--surface); border:1px solid var(--line-strong); border-radius:9px; padding:7px 12px; cursor:pointer; list-style:none; }
   details.apps > summary::-webkit-details-marker { display:none; }
@@ -52,7 +57,6 @@
   details.apps a[aria-current] { background:var(--surface-2); }
   details.apps a small { display:block; color:var(--mute); font-size:12px; margin-top:1px; }
   details.apps a em { display:block; font-style:normal; font-size:11px; font-weight:600; color:var(--accent); margin-top:3px; }
-  details.apps a.home { margin-top:4px; border-top:1px solid var(--line); border-radius:0 0 8px 8px; padding-top:10px; font-weight:600; color:var(--accent); }
 
   main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:16px; padding:10px 24px 16px; }
   .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
@@ -130,7 +134,7 @@
   <h1>Desk Hooks</h1>
   <span class="tag">Hooks that clamp over a desk or table edge, for bags and backpacks. Everything stays in your browser.</span>
   <span class="spacer"></span>
-  <nav id="apps" aria-label="Other generators"></nav>
+  <nav id="apps" aria-label="Printerators generators"></nav>
   <button id="share" disabled title="Copy a link with these settings">Share</button>
 </header>
 <main>
