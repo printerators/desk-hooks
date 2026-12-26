@@ -1,7 +1,11 @@
 # Desk Hooks
 
 Make a 3D-printable hook that clamps over the edge of a table, for hanging a backpack or a bag. Set the table
-thickness and the size of the hook with sliders, watch the 3D preview, and download the STL. Everything runs in the
+thickness and the size of the hook with sliders, watch the 3D preview, and download the STL.
+
+The hook is shaped for a heavy bag: the spine and the U-shaped hook, which carry the weight, are 1.5 times the
+thickness, a brace ties the bottom arm to the spine, and the clamp's inside corners have round reliefs instead of
+sharp corners, where a crack would start. The edges are chamfered. It prints lying flat, so it bends along its layers. Everything runs in the
 browser: the hook is written in Swift with [Cadova](https://cadova.org) and compiled to WebAssembly, so there is no
 server and nothing is uploaded.
 
@@ -13,6 +17,7 @@ server and nothing is uploaded.
 | `Sources/Hook` | The hook model (Cadova, Swift) |
 | `Sources/Customizer` | Exposes the model and its settings to the page |
 | `Scripts/build-site.sh` | Builds the static site into `Site/` |
+| `Scripts/playground-source.sh` | Writes the hook as one Swift file, for the [Cadova Playground](https://playground.cadova.org) |
 | `Scripts/finish-site.sh` | Adds our page to a built customizer (run by `build-site.sh` and the publish workflow) |
 | `.github/workflows/publish.yml` | Builds, tests and publishes the site to GitHub Pages on every push to `main` |
 

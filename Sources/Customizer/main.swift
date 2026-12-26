@@ -39,7 +39,8 @@ await Project(options: .format3D(.stl)) {
         Metadata(title: "Backpack hook", description: "Clamps over a table edge. Print it lying flat, as it is in the file.")
         BackpackHook(dimensions: HookDimensions(
             tableThickness: tableThickness, clearance: clearance, gripDepth: gripDepth, thickness: thickness,
-            hookDrop: hookDrop, hookOpening: hookOpening, lipHeight: lipHeight, width: width, cornerRadius: cornerRadius
+            hookDrop: hookDrop, hookOpening: hookOpening, lipHeight: lipHeight, width: width, cornerRadius: cornerRadius,
+            edgeChamfer: 0.6
         ))
     }
 }

@@ -96,11 +96,12 @@ test('the page, in a simulated browser', { skip: built ? false : 'build the site
     assert.equal(d.querySelector('#apps a.home')?.href, 'https://printerators.github.io/', 'the header reads Printerators /');
     assert.equal(d.querySelector('#apps summary')?.textContent, 'Desk Hooks', 'Desk Hooks');
 
-    // --- the default hook is built for the preview: 77 x 77.5 x 25 mm (worked out in HookTests.swift) ---
+    // --- the default hook is built for the preview: 83 x 80.5 x 25 mm, from the arms' tips at -40 to the 9 mm lip's
+    //     outside at 43, and from the U's 9 mm bottom at -49 to the top arm at 31.5 (worked out in HookTests.swift) ---
     await until(() => requested.length > 0);
     assert.deepEqual(requested[0][1], Object.fromEntries(model.parameters.map(p => [p.key, p.default])), 'built with the defaults');
     const first = await session.export('hook', requested[0][1]);
-    assert.deepEqual(sizeOf(first.data), [77, 77.5, 25]);
+    assert.deepEqual(sizeOf(first.data), [83, 80.5, 25]);
 
     // --- moving a slider rebuilds with that value, by the model's key ---
     const label = 'Table thickness', index = model.parameters.findIndex(p => p.label === label), key = model.parameters[index].key;
@@ -111,7 +112,7 @@ test('the page, in a simulated browser', { skip: built ? false : 'build the site
     await until(() => requested.length > 0);
     assert.equal(requested.at(-1)[1][key], 40, 'rebuilt with the new table thickness');
     // 15 more between the arms makes the hook 15 taller
-    assert.deepEqual(sizeOf((await session.export('hook', requested.at(-1)[1])).data), [77, 92.5, 25]);
+    assert.deepEqual(sizeOf((await session.export('hook', requested.at(-1)[1])).data), [83, 95.5, 25]);
 
     // --- typing a value out of range is held to the range and to the step ---
     const box = d.getElementById('n' + index);
@@ -128,7 +129,7 @@ test('the page, in a simulated browser', { skip: built ? false : 'build the site
     await d.getElementById('download').onclick();
     URL.createObjectURL = createObjectURL;
     const download = new Uint8Array(await saved.arrayBuffer());
-    assert.deepEqual(sizeOf(download), [77, 83, 25], 'the download has the 30.5 mm table gap: 25.5 + 5.5 taller');
+    assert.deepEqual(sizeOf(download), [83, 86, 25], 'the download has the 30.5 mm table gap: 25.5 + 5.5 taller');
 
     // --- settings are kept, and bad saved values are not trusted ---
     await sleep(400);
